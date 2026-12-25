@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StegoVault — Invisible AES-256 Photo Vault</title>
+  <meta name="theme-color" content="#06070a" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="bg-orb orb-1"></div>
+  <div class="bg-orb orb-2"></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-logo" aria-hidden="true">◈</div>
+      <div>
+        <h1>Stego<span>Vault</span></h1>
+        <p class="tagline">AES-256-GCM + Pixel Steganography</p>
+      </div>
+    </div>
+    <div class="trust-pills">
+      <span class="pill pill-green"><span class="dot"></span>100% Offline</span>
+      <span class="pill">Zero Server</span>
+    </div>
+  </header>
+
+  <main class="shell">
+    <nav class="tabs" role="tablist" aria-label="StegoVault modes">
+      <button type="button" class="tab active" data-tab="hide" role="tab" aria-selected="true">
+        <span class="tab-ico">🔒</span> Hide Secret
+      </button>
+      <button type="button" class="tab" data-tab="reveal" role="tab" aria-selected="false">
+        <span class="tab-ico">🔓</span> Reveal Secret
+      </button>
+      <button type="button" class="tab" data-tab="inspect" role="tab" aria-selected="false">
+        <span class="tab-ico">🔬</span> Pixel Inspector
+      </button>
+    </nav>
+
+    <section class="panel active" id="panel-hide" role="tabpanel">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head">
+            <h2>1. Carrier Photo</h2>
+            <button type="button" class="btn-mini" id="btnSampleImg">✨ Use Sample Photo</button>
+          </div>
+
+          <label class="dropzone" id="hideDropzone" for="hideFile">
+            <input type="file" id="hideFile" accept="image/*" hidden />
+            <div class="drop-empty" id="hideDropEmpty">
+              <div class="drop-ico">🖼️</div>
+              <p class="drop-title">Drop any photo or click to browse</p>
+              <p class="drop-sub">PNG, JPG, WebP — exported as lossless Stego PNG</p>
+            </div>
+            <img id="hidePreview" class="preview-img hidden" alt="Selected carrier photo" />
+          </label>
+
+          <div class="meter-box hidden" id="capacityBox">
+            <div class="meter-row">
+              <span id="imgDimLabel">0 × 0 px</span>
+              <span class="mono" id="capLabel">0 / 0 chars</span>
+            </div>
+            <div class="meter-track">
+              <div class="meter-fill" id="capFill"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>2. Secret Payload</h2>
+            <span class="badge-crypto">PBKDF2 · AES-256-GCM</span>
+          </div>
+
+          <label class="field-label" for="secretMsg">Secret Message or Note</label>
+          <textarea id="secretMsg" class="input textarea" rows="5" placeholder="Write your confidential note, recovery phrase, or private message..."></textarea>
+
+          <label class="field-label" for="hidePass">Encryption Password</label>
+          <div class="pass-wrap">
+            <input type="password" id="hidePass" class="input" placeholder="Enter a strong password" autocomplete="new-password" />
+            <button type="button" class="eye-btn" data-target="hidePass" aria-label="Toggle password">👁</button>
+          </div>
+          <div class="strength-row">
+            <div class="strength-bar"><div class="strength-fill" id="passStrengthFill"></div></div>
+            <span class="strength-text" id="passStrengthText">Enter password</span>
+          </div>
+
+          <label class="field-label" for="expiryInput">Optional Self-Destruct Expiry (Lock After Date/Time)</label>
+          <input type="datetime-local" id="expiryInput" class="input" />
+
+          <button type="button" class="btn-primary" id="btnEncode">
+            <span>🔐 Encrypt & Hide Inside Photo</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="card result-card hidden" id="encodeResult">
+        <div class="result-top">
+          <div>
+            <span class="pill pill-green">✓ Stego PNG Ready</span>
+            <h3 class="result-title">Secret invisibly sealed inside pixels</h3>
+            <p class="result-meta mono" id="encodeStats"></p>
+          </div>
+          <div class="result-actions">
+            <a class="btn-primary btn-auto" id="btnDownloadStego" download="stegovault_secret.png">⬇ Download Stego PNG</a>
+            <button type="button" class="btn-ghost" id="btnSendInspect">🔬 Inspect Pixels</button>
+          </div>
+        </div>
+        <p class="tip-line">Tip: Send this PNG as a <strong>File / Document</strong> (not compressed photo) on WhatsApp or Telegram so pixel bits stay 100% intact.</p>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-reveal" role="tabpanel">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head">
+            <h2>1. Stego PNG Image</h2>
+          </div>
+          <label class="dropzone" id="revealDropzone" for="revealFile">
+            <input type="file" id="revealFile" accept="image/png,image/*" hidden />
+            <div class="drop-empty" id="revealDropEmpty">
+              <div class="drop-ico">🕵️</div>
+              <p class="drop-title">Drop a StegoVault PNG to unlock</p>
+              <p class="drop-sub">Only lossless PNG files preserve hidden pixel data</p>
+            </div>
+            <img id="revealPreview" class="preview-img hidden" alt="Stego PNG preview" />
+          </label>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>2. Unlock & Decrypt</h2>
+          </div>
+          <label class="field-label" for="revealPass">Decryption Password</label>
+          <div class="pass-wrap">
+            <input type="password" id="revealPass" class="input" placeholder="Enter the password used to lock" autocomplete="current-password" />
+            <button type="button" class="eye-btn" data-target="revealPass" aria-label="Toggle password">👁</button>
+          </div>
+
+          <button type="button" class="btn-primary" id="btnDecode">
+            <span>🔓 Extract & Decrypt Secret</span>
+          </button>
+
+          <div class="reveal-output hidden" id="revealOutput">
+            <div class="reveal-meta">
+              <span class="pill pill-green">✓ Verified Authentic</span>
+              <span class="mono small-muted" id="revealTime"></span>
+            </div>
+            <pre class="secret-box" id="revealedText"></pre>
+            <button type="button" class="btn-ghost full-w" id="btnCopySecret">📋 Copy Secret Message</button>
+          </div>
+
+          <div class="error-box hidden" id="revealError"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-inspect" role="tabpanel">
+      <div class="card">
+        <div class="card-head">
+          <h2>Pixel-Level Visual & LSB Bit-Plane Inspector</h2>
+          <span class="mono small-muted" id="inspectSummary">Encode a photo first to compare</span>
+        </div>
+
+        <div class="inspect-empty" id="inspectEmpty">
+          <p>Hide a secret in the <strong>Hide Secret</strong> tab first, then click <strong>Inspect Pixels</strong> to compare Original vs Stego PNG and view the hidden LSB bit-plane.</p>
+        </div>
+
+        <div class="inspect-body hidden" id="inspectBody">
+          <div class="inspect-grid">
+            <div class="inspect-box">
+              <div class="inspect-label">Before / After Split Compare</div>
+              <div class="compare-stage" id="compareStage">
+                <canvas id="canvasOriginal"></canvas>
+                <div class="compare-overlay" id="compareOverlay">
+                  <canvas id="canvasStego"></canvas>
+                </div>
+                <div class="compare-divider" id="compareDivider"></div>
+              </div>
+              <input type="range" id="compareSlider" min="0" max="100" value="50" class="range-slider" aria-label="Before and after split slider" />
+            </div>
+
+            <div class="inspect-box">
+              <div class="inspect-label">LSB Bit-Plane Visualization (Amplified 255×)</div>
+              <div class="compare-stage">
+                <canvas id="canvasHeatmap"></canvas>
+              </div>
+              <p class="small-muted" style="margin-top:.65rem;">Bright pixels show where the least-significant bit is 1. The actual RGB shift is at most ±1 out of 255 — invisible to human eyes.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>StegoVault · Client-Side Web Crypto + Canvas LSB Engine</span>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="crypto-stego.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
