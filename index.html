@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>StegoVault — Invisible AES-256 Photo Vault</title>
+  <title>StegoVault v2 — Hardened AES-256 Photo Vault</title>
   <meta name="theme-color" content="#06070a" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -18,13 +18,13 @@
     <div class="brand">
       <div class="brand-logo" aria-hidden="true">◈</div>
       <div>
-        <h1>Stego<span>Vault</span></h1>
-        <p class="tagline">AES-256-GCM + Pixel Steganography</p>
+        <h1>Stego<span>Vault</span> <small style="font-size:.55em;opacity:.75;">v2</small></h1>
+        <p class="tagline">600k PBKDF2 · AES-256-GCM (AAD) · Keyed Pixel Stealth</p>
       </div>
     </div>
     <div class="trust-pills">
       <span class="pill pill-green"><span class="dot"></span>100% Offline</span>
-      <span class="pill">Zero Server</span>
+      <span class="pill">v2 Hardened</span>
     </div>
   </header>
 
@@ -41,6 +41,7 @@
       </button>
     </nav>
 
+    <!-- HIDE PANEL -->
     <section class="panel active" id="panel-hide" role="tabpanel">
       <div class="grid-2">
         <div class="card">
@@ -50,11 +51,11 @@
           </div>
 
           <label class="dropzone" id="hideDropzone" for="hideFile">
-            <input type="file" id="hideFile" accept="image/*" hidden />
+            <input type="file" id="hideFile" accept="image/*,.png,.jpg,.jpeg,.webp,.avif" hidden />
             <div class="drop-empty" id="hideDropEmpty">
               <div class="drop-ico">🖼️</div>
-              <p class="drop-title">Drop any photo or click to browse</p>
-              <p class="drop-sub">PNG, JPG, WebP — exported as lossless Stego PNG</p>
+              <p class="drop-title">Drop any photo (any MB size) or click to browse</p>
+              <p class="drop-sub">PNG, JPG, WebP, AVIF — transparent alpha preserved, exported as lossless PNG</p>
             </div>
             <img id="hidePreview" class="preview-img hidden" alt="Selected carrier photo" />
           </label>
@@ -62,7 +63,7 @@
           <div class="meter-box hidden" id="capacityBox">
             <div class="meter-row">
               <span id="imgDimLabel">0 × 0 px</span>
-              <span class="mono" id="capLabel">0 / 0 chars</span>
+              <span class="mono" id="capLabel">0 / 0 bytes</span>
             </div>
             <div class="meter-track">
               <div class="meter-fill" id="capFill"></div>
@@ -73,7 +74,7 @@
         <div class="card">
           <div class="card-head">
             <h2>2. Secret Payload</h2>
-            <span class="badge-crypto">PBKDF2 · AES-256-GCM</span>
+            <span class="badge-crypto">600k PBKDF2 · AES-GCM AAD</span>
           </div>
 
           <label class="field-label" for="secretMsg">Secret Message or Note</label>
@@ -81,7 +82,7 @@
 
           <label class="field-label" for="hidePass">Encryption Password</label>
           <div class="pass-wrap">
-            <input type="password" id="hidePass" class="input" placeholder="Enter a strong password" autocomplete="new-password" />
+            <input type="password" id="hidePass" class="input" placeholder="Enter a strong passphrase" autocomplete="new-password" />
             <button type="button" class="eye-btn" data-target="hidePass" aria-label="Toggle password">👁</button>
           </div>
           <div class="strength-row">
@@ -89,7 +90,7 @@
             <span class="strength-text" id="passStrengthText">Enter password</span>
           </div>
 
-          <label class="field-label" for="expiryInput">Optional Self-Destruct Expiry (Lock After Date/Time)</label>
+          <label class="field-label" for="expiryInput">Optional Local Expiry (Best-Effort Device Clock Lock)</label>
           <input type="datetime-local" id="expiryInput" class="input" />
 
           <button type="button" class="btn-primary" id="btnEncode">
@@ -101,12 +102,12 @@
       <div class="card result-card hidden" id="encodeResult">
         <div class="result-top">
           <div>
-            <span class="pill pill-green">✓ Stego PNG Ready</span>
-            <h3 class="result-title">Secret invisibly sealed inside pixels</h3>
+            <span class="pill pill-green">✓ StegoVault v2 PNG Ready</span>
+            <h3 class="result-title">Secret invisibly scattered across opaque pixels</h3>
             <p class="result-meta mono" id="encodeStats"></p>
           </div>
           <div class="result-actions">
-            <a class="btn-primary btn-auto" id="btnDownloadStego" download="stegovault_secret.png">⬇ Download Stego PNG</a>
+            <a class="btn-primary btn-auto" id="btnDownloadStego" download="stegovault_v2_secret.png">⬇ Download Stego PNG</a>
             <button type="button" class="btn-ghost" id="btnSendInspect">🔬 Inspect Pixels</button>
           </div>
         </div>
@@ -114,6 +115,7 @@
       </div>
     </section>
 
+    <!-- REVEAL PANEL -->
     <section class="panel" id="panel-reveal" role="tabpanel">
       <div class="grid-2">
         <div class="card">
@@ -121,11 +123,11 @@
             <h2>1. Stego PNG Image</h2>
           </div>
           <label class="dropzone" id="revealDropzone" for="revealFile">
-            <input type="file" id="revealFile" accept="image/png,image/*" hidden />
+            <input type="file" id="revealFile" accept="image/png,image/*,.png" hidden />
             <div class="drop-empty" id="revealDropEmpty">
               <div class="drop-ico">🕵️</div>
-              <p class="drop-title">Drop a StegoVault PNG to unlock</p>
-              <p class="drop-sub">Only lossless PNG files preserve hidden pixel data</p>
+              <p class="drop-title">Drop a StegoVault PNG (v1 or v2) to unlock</p>
+              <p class="drop-sub">Supports any MB file size — lossless PNGs preserve hidden pixel data</p>
             </div>
             <img id="revealPreview" class="preview-img hidden" alt="Stego PNG preview" />
           </label>
@@ -159,6 +161,7 @@
       </div>
     </section>
 
+    <!-- INSPECTOR PANEL -->
     <section class="panel" id="panel-inspect" role="tabpanel">
       <div class="card">
         <div class="card-head">
@@ -189,7 +192,7 @@
               <div class="compare-stage">
                 <canvas id="canvasHeatmap"></canvas>
               </div>
-              <p class="small-muted" style="margin-top:.65rem;">Bright pixels show where the least-significant bit is 1. The actual RGB shift is at most ±1 out of 255 — invisible to human eyes.</p>
+              <p class="small-muted" style="margin-top:.65rem;">Bright pixels show where the least-significant bit is 1. With v2 Keyed Placement, secret bits are scattered across opaque pixels with at most ±1 RGB shift.</p>
             </div>
           </div>
         </div>
@@ -198,7 +201,7 @@
   </main>
 
   <footer class="footer">
-    <span>StegoVault · Client-Side Web Crypto + Canvas LSB Engine</span>
+    <span>StegoVault v2 · 600k PBKDF2 + AES-256-GCM (AAD) + Keyed LSB · Audited by Gemini × GPT-6</span>
   </footer>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
